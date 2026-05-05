@@ -64,6 +64,20 @@ Swagger UI:
 http://localhost:8080/swagger-ui.html
 ```
 
+Angular API console:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+```text
+http://127.0.0.1:4200/
+```
+
+The Angular dev server proxies `/api` requests to `http://localhost:8080`.
+
 H2 Console:
 
 ```text

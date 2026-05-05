@@ -35,10 +35,12 @@ public class MockWalletVerifier implements PaymentProviderVerifier {
      */
     @Override
     public void verify(PaymentCallbackCommand command) {
-        if (command.signature() == null || command.signature().isBlank()) {
+        String callbackSignature = command.signature();
+        if (callbackSignature == null || callbackSignature.isBlank()) {
             throw new BusinessException("Wallet payment callback signature is required");
         }
-        if (!"wallet-signature".equals(command.signature()) && !callbackSecret.equals(command.signature())) {
+
+        if (!"wallet-signature".equals(callbackSignature) && !callbackSecret.equals(callbackSignature)) {
             throw new BusinessException("Invalid MOCK_WALLET payment callback signature");
         }
     }

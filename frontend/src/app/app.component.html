@@ -1,0 +1,43 @@
+<main class="page-shell">
+  <header class="topbar">
+    <div>
+      <h1>Order Payment API Console</h1>
+      <p>客户端和后台接口测试台</p>
+    </div>
+    <span class="backend-hint">Backend: http://localhost:8080</span>
+  </header>
+
+  <section class="tabs" aria-label="接口分组">
+    <button type="button" [class.active]="activeGroup === 'client'" (click)="switchGroup('client')">客户端</button>
+    <button type="button" [class.active]="activeGroup === 'admin'" (click)="switchGroup('admin')">后台</button>
+  </section>
+
+  <section class="workspace">
+    <aside class="sidebar">
+      <h2>{{ activeGroup === 'client' ? '客户端接口' : '后台接口' }}</h2>
+      <app-endpoint-list
+        [endpoints]="visibleEndpoints"
+        [selectedId]="selectedEndpoint.id"
+        (endpointSelected)="selectEndpoint($event)" />
+    </aside>
+
+    <section class="tester">
+      <app-request-form
+        [endpoint]="selectedEndpoint"
+        (formValueChanged)="updatePreview($event)"
+        (submitted)="sendRequest($event)" />
+    </section>
+  </section>
+
+  <section class="json-grid">
+    <app-json-panel
+      title="请求 JSON"
+      [meta]="requestPreview ? requestPreview.method + ' ' + requestPreview.url : ''"
+      [value]="requestPreview?.body ?? null" />
+
+    <app-json-panel
+      title="返回结果"
+      [meta]="loading ? '请求中...' : responseMeta"
+      [value]="result?.body ?? null" />
+  </section>
+</main>

@@ -3,12 +3,14 @@ package io.github.payment.demo.service.flow.impl.payment;
 import io.github.payment.demo.common.BusinessException;
 import io.github.payment.demo.db.convert.payment.PaymentCallbackLogEntityConvert;
 import io.github.payment.demo.db.convert.payment.PaymentTransactionEntityConvert;
+import io.github.payment.demo.db.entity.payment.PaymentCallbackLogEntity;
 import io.github.payment.demo.db.entity.payment.PaymentTransactionEntity;
 import io.github.payment.demo.db.repository.payment.PaymentCallbackLogRepository;
 import io.github.payment.demo.db.repository.payment.PaymentTransactionRepository;
 import io.github.payment.demo.service.context.flow.payment.PaymentCallbackContext;
 import io.github.payment.demo.service.domain.order.enums.PayStatus;
 import io.github.payment.demo.service.domain.payment.PaymentCallbackLog;
+import io.github.payment.demo.service.domain.payment.PaymentTransaction;
 import io.github.payment.demo.service.domain.payment.enums.PaymentStatus;
 import io.github.payment.demo.service.flow.base.component.AbstractFlowComponent;
 import io.github.payment.demo.service.interfaces.IdempotencyService;
@@ -42,10 +44,24 @@ public class HandlePaymentCallbackCmp extends AbstractFlowComponent<PaymentCallb
         PaymentCallbackCommand command = context.getCallbackCommand();
         paymentVerifier.verify(command);
         validateOrder(context, command);
-        loadTransaction(context, command);
-        if (!recordCallback(context, command)) {
+
+        PaymentTransaction transaction = loadTransaction(command);
+        context.setTransaction(transaction);
+
+        // Record before applying result so provider retries have an explicit audit and idempotency decision.
+        boolean firstCallback = idempotencyService.tryStart(command.idempotencyKey());
+        context.setFirstCallback(firstCallback);
+        recordCallbackLog(command, firstCallback);
+
+        if (!firstCallback) {
+            context.setResult(PaymentCallbackResult.builder()
+                    .accepted(false)
+                    .message("Duplicate callback ignored")
+                    .build());
+            context.setJumpOut(true);
             return;
         }
+
         applyPaymentResult(context, command);
     }
 
@@ -53,10 +69,17 @@ public class HandlePaymentCallbackCmp extends AbstractFlowComponent<PaymentCallb
      * Checks callback amount and currency against the loaded order.
      */
     private void validateOrder(PaymentCallbackContext context, PaymentCallbackCommand command) {
-        if (context.getOrder().getAmount() != command.amount()) {
+        long orderAmount = context.getOrder().getAmount();
+        long callbackAmount = command.amount();
+        boolean amountMismatch = orderAmount != callbackAmount;
+        if (amountMismatch) {
             throw new BusinessException("Payment amount mismatch");
         }
-        if (!context.getOrder().getCurrency().equals(command.currency())) {
+
+        String orderCurrency = context.getOrder().getCurrency();
+        String callbackCurrency = command.currency();
+        boolean currencyMismatch = !orderCurrency.equals(callbackCurrency);
+        if (currencyMismatch) {
             throw new BusinessException("Payment currency mismatch");
         }
     }
@@ -64,20 +87,17 @@ public class HandlePaymentCallbackCmp extends AbstractFlowComponent<PaymentCallb
     /**
      * Loads the latest payment transaction for the callback order.
      */
-    private void loadTransaction(PaymentCallbackContext context, PaymentCallbackCommand command) {
-        PaymentTransactionEntity transaction = paymentTransactionRepository
+    private PaymentTransaction loadTransaction(PaymentCallbackCommand command) {
+        PaymentTransactionEntity transactionEntity = paymentTransactionRepository
                 .findFirstByOrderNoOrderByIdDesc(command.orderNo())
                 .orElseThrow(() -> new BusinessException("Payment transaction not found: " + command.orderNo()));
-        context.setTransaction(PaymentTransactionEntityConvert.toDomain(transaction));
+        return PaymentTransactionEntityConvert.toDomain(transactionEntity);
     }
 
     /**
-     * Records the callback and returns whether it is the first callback.
+     * Records one callback audit log.
      */
-    private boolean recordCallback(PaymentCallbackContext context, PaymentCallbackCommand command) {
-        // Record before applying result so provider retries have an explicit audit and idempotency decision.
-        boolean firstCallback = idempotencyService.tryStart(command.idempotencyKey());
-        context.setFirstCallback(firstCallback);
+    private void recordCallbackLog(PaymentCallbackCommand command, boolean firstCallback) {
         PaymentCallbackLog callbackLog = PaymentCallbackLog.builder()
                 .idempotencyKey(command.idempotencyKey())
                 .provider(command.provider())
@@ -87,41 +107,39 @@ public class HandlePaymentCallbackCmp extends AbstractFlowComponent<PaymentCallb
                 .payload(command.toString())
                 .createdAt(Instant.now())
                 .build();
-        callbackLogRepository.save(PaymentCallbackLogEntityConvert.toEntity(callbackLog));
-        if (firstCallback) {
-            return true;
-        }
-
-        context.setResult(PaymentCallbackResult.builder()
-                .accepted(false)
-                .message("Duplicate callback ignored")
-                .build());
-        context.setJumpOut(true);
-        return false;
+        PaymentCallbackLogEntity callbackLogEntity = PaymentCallbackLogEntityConvert.toEntity(callbackLog);
+        callbackLogRepository.save(callbackLogEntity);
     }
 
     /**
      * Applies the provider result to the transaction and order.
      */
     private void applyPaymentResult(PaymentCallbackContext context, PaymentCallbackCommand command) {
-        if (command.status() == PaymentStatus.SUCCESS) {
-            context.getTransaction().markSuccess(command.providerTransactionId());
-            paymentTransactionRepository.save(PaymentTransactionEntityConvert.toEntity(context.getTransaction()));
+        PaymentTransaction transaction = context.getTransaction();
+        PaymentStatus callbackStatus = command.status();
+        boolean paymentSucceeded = callbackStatus == PaymentStatus.SUCCESS;
+        if (paymentSucceeded) {
+            transaction.markSuccess(command.providerTransactionId());
             context.getOrder().setPayStatus(PayStatus.PAID);
             context.getOrder().setPaidTime(LocalDateTime.now());
             context.setOrderPersistType(OrderPersistType.UPDATE);
+
             context.setResult(PaymentCallbackResult.builder()
                     .accepted(true)
                     .message("Payment accepted")
                     .build());
-            return;
+        } else {
+            transaction.markFailed(command.providerTransactionId());
+
+            context.setResult(PaymentCallbackResult.builder()
+                    .accepted(true)
+                    .message("Payment failed")
+                    .build());
         }
 
-        context.getTransaction().markFailed(command.providerTransactionId());
-        paymentTransactionRepository.save(PaymentTransactionEntityConvert.toEntity(context.getTransaction()));
-        context.setResult(PaymentCallbackResult.builder()
-                .accepted(true)
-                .message("Payment failed")
-                .build());
+        PaymentTransactionEntity transactionEntity = PaymentTransactionEntityConvert.toEntity(transaction);
+        PaymentTransactionEntity savedEntity = paymentTransactionRepository.save(transactionEntity);
+
+        transaction.setVersion(savedEntity.getVersion());
     }
 }

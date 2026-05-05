@@ -24,6 +24,7 @@ public class FlowEngine {
         if (flow == null) {
             throw new BusinessException("Flow not found: " + context.getCode());
         }
+
         if (flow.getComponentList().isEmpty()) {
             throw new BusinessException("Flow component list is empty: " + context.getCode());
         }

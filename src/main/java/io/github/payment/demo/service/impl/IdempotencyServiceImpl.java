@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Database-backed idempotency service.
@@ -28,15 +29,20 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     public boolean tryStart(String idempotencyKey) {
         // The table unique key models Redis SETNX;
         // Redis is usually better for high-volume callback idempotency.
-        if (repository.findByIdempotencyKey(idempotencyKey).isPresent()) {
+        Optional<IdempotencyRecordEntity> idempotencyRecord = repository.findByIdempotencyKey(idempotencyKey);
+        if (idempotencyRecord.isPresent()) {
             return false;
         }
+
         try {
-            repository.saveAndFlush(IdempotencyRecordEntity.builder()
+            IdempotencyRecordEntity entity = IdempotencyRecordEntity.builder()
                     .idempotencyKey(idempotencyKey)
                     .status("DONE")
                     .createdAt(Instant.now())
-                    .build());
+                    .build();
+
+            repository.saveAndFlush(entity);
+
             return true;
         } catch (DataIntegrityViolationException ex) {
             return false;

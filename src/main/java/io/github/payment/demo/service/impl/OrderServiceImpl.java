@@ -47,15 +47,19 @@ public class OrderServiceImpl implements OrderService {
     public void create(Order order) {
         OrderEntity entity = OrderEntityConvert.toEntity(order);
         OrderEntity saved = orderRepository.save(entity);
-        order.setId(saved.getId());
+        Long savedOrderId = saved.getId();
+
+        order.setId(savedOrderId);
+
         saved.getItemList().forEach(item -> order.getItemList().stream()
                 .filter(domainItem -> domainItem.getSku().equals(item.getSku()))
                 .findFirst()
                 .ifPresent(domainItem -> {
                     domainItem.setId(item.getId());
-                    domainItem.setOrderId(saved.getId());
+                    domainItem.setOrderId(savedOrderId);
                 }));
-        if (saved.getId() == null) {
+
+        if (savedOrderId == null) {
             throw new BusinessException("Create order failed");
         }
     }
@@ -70,6 +74,7 @@ public class OrderServiceImpl implements OrderService {
         if (entity == null) {
             throw new BusinessException("Update order failed");
         }
+
         OrderEntityConvert.copyToEntity(order, entity);
         orderRepository.save(entity);
     }

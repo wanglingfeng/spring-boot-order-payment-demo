@@ -1,6 +1,7 @@
 package io.github.payment.demo.service.flow.impl.payment;
 
 import io.github.payment.demo.db.convert.payment.PaymentTransactionEntityConvert;
+import io.github.payment.demo.db.entity.payment.PaymentTransactionEntity;
 import io.github.payment.demo.db.repository.payment.PaymentTransactionRepository;
 import io.github.payment.demo.service.flow.base.component.AbstractFlowComponent;
 import io.github.payment.demo.service.context.flow.payment.StartPaymentContext;
@@ -26,8 +27,8 @@ public class CreatePaymentTransactionCmp extends AbstractFlowComponent<StartPaym
      */
     @Override
     protected void doExecute(StartPaymentContext context) {
-        Order order = context.getOrder();
         Instant now = Instant.now();
+        Order order = context.getOrder();
         PaymentTransaction transaction = PaymentTransaction.builder()
                 .orderNo(order.getOrderNo())
                 .provider(context.getProvider())
@@ -37,7 +38,13 @@ public class CreatePaymentTransactionCmp extends AbstractFlowComponent<StartPaym
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
-        context.setTransaction(PaymentTransactionEntityConvert.toDomain(
-                paymentTransactionRepository.save(PaymentTransactionEntityConvert.toEntity(transaction))));
+
+        PaymentTransactionEntity entity = PaymentTransactionEntityConvert.toEntity(transaction);
+        PaymentTransactionEntity savedEntity = paymentTransactionRepository.save(entity);
+
+        transaction.setId(savedEntity.getId());
+        transaction.setVersion(savedEntity.getVersion());
+
+        context.setTransaction(transaction);
     }
 }

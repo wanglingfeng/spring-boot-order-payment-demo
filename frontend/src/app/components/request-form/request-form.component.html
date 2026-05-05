@@ -1,0 +1,31 @@
+<form class="request-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="form-header">
+    <div>
+      <strong>{{ endpoint.method }} {{ endpoint.path }}</strong>
+      <span>{{ endpoint.name }}</span>
+    </div>
+    <div class="actions">
+      <button type="submit">发送请求</button>
+      <button type="button" class="secondary" (click)="reset()">重置</button>
+    </div>
+  </div>
+
+  <div class="field-grid">
+    @for (field of endpoint.fields; track field.key) {
+      <label class="field" [class.wide]="field.type === 'json'">
+        <span>{{ field.label }}</span>
+        @if (field.type === 'select') {
+          <select [formControl]="control(field.key)">
+            @for (option of field.options ?? []; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        } @else if (field.type === 'json') {
+          <textarea [rows]="field.rows ?? 6" [formControl]="control(field.key)"></textarea>
+        } @else {
+          <input [type]="field.type" [formControl]="control(field.key)">
+        }
+      </label>
+    }
+  </div>
+</form>

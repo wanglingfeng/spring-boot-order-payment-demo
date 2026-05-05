@@ -1,6 +1,7 @@
 package io.github.payment.demo.service.factory.delivery;
 
 import io.github.payment.demo.db.convert.delivery.DeliveryRecordEntityConvert;
+import io.github.payment.demo.db.entity.delivery.DeliveryRecordEntity;
 import io.github.payment.demo.db.repository.delivery.DeliveryRecordRepository;
 import io.github.payment.demo.service.domain.delivery.DeliveryRecord;
 import io.github.payment.demo.service.domain.delivery.enums.DeliveryStatus;
@@ -39,6 +40,8 @@ public class NormalOrderDeliveryProcessor implements DeliveryFactory.DeliveryPro
                 .status(DeliveryStatus.DELIVERED)
                 .createdAt(Instant.now())
                 .build();
-        deliveryRecordRepository.saveAndFlush(DeliveryRecordEntityConvert.toEntity(deliveryRecord));
+
+        DeliveryRecordEntity entity = DeliveryRecordEntityConvert.toEntity(deliveryRecord);
+        deliveryRecordRepository.saveAndFlush(entity);
     }
 }

@@ -33,6 +33,7 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
         if (items == null || items.isEmpty()) {
             throw new BusinessException("Order must contain at least one item");
         }
+
         BuyOrderContext context = BuyOrderContext.builder()
                 .customerId(customerId)
                 .customerIp("127.0.0.1")

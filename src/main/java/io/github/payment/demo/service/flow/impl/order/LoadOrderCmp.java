@@ -31,6 +31,7 @@ public class LoadOrderCmp extends AbstractFlowComponent<BaseFlowContext> {
         if (order == null) {
             throw new BusinessException("Order not found");
         }
+
         loadContext.setOrder(order);
         loadContext.setOrderNo(order.getOrderNo());
     }
@@ -42,9 +43,11 @@ public class LoadOrderCmp extends AbstractFlowComponent<BaseFlowContext> {
         if (context.getOrderId() != null) {
             return orderService.getById(context.getOrderId());
         }
+
         if (context.getOrderNo() != null && !context.getOrderNo().isBlank()) {
             return orderService.getByOrderNo(context.getOrderNo());
         }
+
         throw new BusinessException("Order id or order no is required");
     }
 }

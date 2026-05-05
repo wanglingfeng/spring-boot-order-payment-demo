@@ -1,0 +1,15 @@
+<nav class="endpoint-list" aria-label="接口列表">
+  @for (endpoint of endpoints; track endpoint.id) {
+    <button
+      type="button"
+      class="endpoint-item"
+      [class.active]="endpoint.id === selectedId"
+      (click)="selectEndpoint(endpoint)">
+      <span class="method">{{ endpoint.method }}</span>
+      <span class="endpoint-copy">
+        <strong>{{ endpoint.name }}</strong>
+        <small>{{ endpoint.path }}</small>
+      </span>
+    </button>
+  }
+</nav>

@@ -1,6 +1,7 @@
 package io.github.payment.demo.service.impl;
 
 import io.github.payment.demo.common.BusinessException;
+import io.github.payment.demo.db.entity.delivery.DeliveryRecordEntity;
 import io.github.payment.demo.db.repository.delivery.DeliveryRecordRepository;
 import io.github.payment.demo.service.domain.delivery.enums.DeliveryStatus;
 import io.github.payment.demo.service.event.OrderPaidEvent;
@@ -15,6 +16,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 /**
  * Default delivery service with duplicate delivery protection.
@@ -42,7 +45,8 @@ public class DeliveryServiceImpl implements DeliveryService {
     @Transactional
     @Override
     public DeliveryResult deliver(String orderNo) {
-        if (deliveryRecordRepository.findByOrderNo(orderNo).isPresent()) {
+        Optional<DeliveryRecordEntity> deliveryRecord = deliveryRecordRepository.findByOrderNo(orderNo);
+        if (deliveryRecord.isPresent()) {
             return DeliveryResult.builder()
                     .status(DeliveryStatus.SKIPPED_DUPLICATE)
                     .message("Order already delivered")

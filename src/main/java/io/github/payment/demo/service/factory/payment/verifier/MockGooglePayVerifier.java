@@ -36,10 +36,12 @@ public class MockGooglePayVerifier implements PaymentProviderVerifier {
     @Override
     public void verify(PaymentCallbackCommand command) {
         // Real Google Pay handling usually verifies the token and then queries the purchase/order API.
-        if (command.signature() == null || command.signature().isBlank()) {
+        String callbackSignature = command.signature();
+        if (callbackSignature == null || callbackSignature.isBlank()) {
             throw new BusinessException("Google Pay callback signature is required");
         }
-        if (!"google-pay-signature".equals(command.signature()) && !callbackSecret.equals(command.signature())) {
+
+        if (!"google-pay-signature".equals(callbackSignature) && !callbackSecret.equals(callbackSignature)) {
             throw new BusinessException("Invalid MOCK_GOOGLE_PAY payment callback signature");
         }
     }

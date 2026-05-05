@@ -36,10 +36,12 @@ public class MockApplePayVerifier implements PaymentProviderVerifier {
     @Override
     public void verify(PaymentCallbackCommand command) {
         // Real Apple Pay/App Store handling usually validates the receipt and queries Apple's order status API.
-        if (command.signature() == null || command.signature().isBlank()) {
+        String callbackSignature = command.signature();
+        if (callbackSignature == null || callbackSignature.isBlank()) {
             throw new BusinessException("Apple Pay callback signature is required");
         }
-        if (!"apple-pay-signature".equals(command.signature()) && !callbackSecret.equals(command.signature())) {
+
+        if (!"apple-pay-signature".equals(callbackSignature) && !callbackSecret.equals(callbackSignature)) {
             throw new BusinessException("Invalid MOCK_APPLE_PAY payment callback signature");
         }
     }

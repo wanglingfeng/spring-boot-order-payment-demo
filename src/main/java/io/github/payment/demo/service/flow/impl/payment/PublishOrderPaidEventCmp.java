@@ -29,10 +29,13 @@ public class PublishOrderPaidEventCmp extends AbstractFlowComponent<PaymentCallb
         if (command.status() != PaymentStatus.SUCCESS) {
             return;
         }
-        eventPublisher.publish(OrderPaidEvent.builder()
+
+        OrderPaidEvent event = OrderPaidEvent.builder()
                 .orderNo(context.getOrderNo())
                 .providerTransactionId(command.providerTransactionId())
                 .occurredAt(Instant.now())
-                .build());
+                .build();
+
+        eventPublisher.publish(event);
     }
 }

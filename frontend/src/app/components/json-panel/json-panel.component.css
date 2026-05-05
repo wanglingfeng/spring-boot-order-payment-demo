@@ -1,0 +1,39 @@
+.json-panel {
+  overflow: hidden;
+  border: 1px solid #d8dee8;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e1e6ee;
+  background: #f8fafc;
+}
+
+strong {
+  color: #22313f;
+  font-size: 13px;
+}
+
+span {
+  color: #607080;
+  font-size: 12px;
+}
+
+pre {
+  min-height: 170px;
+  max-height: 360px;
+  margin: 0;
+  overflow: auto;
+  padding: 12px;
+  background: #111827;
+  color: #e5edf6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

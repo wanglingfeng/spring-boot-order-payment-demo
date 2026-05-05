@@ -26,13 +26,17 @@ public class SaveOrderCmp extends AbstractFlowComponent<BaseFlowContext> {
         if (!(context instanceof OrderPersistContext persistContext)) {
             throw new BusinessException("Flow context does not support order persistence");
         }
-        if (persistContext.getOrderPersistType() == null) {
+
+        OrderPersistType orderPersistType = persistContext.getOrderPersistType();
+        if (orderPersistType == null) {
             return;
         }
-        if (persistContext.getOrderPersistType() == OrderPersistType.CREATE) {
+
+        if (orderPersistType == OrderPersistType.CREATE) {
             orderService.create(persistContext.getOrder());
             return;
         }
+
         orderService.update(persistContext.getOrder());
     }
 }
