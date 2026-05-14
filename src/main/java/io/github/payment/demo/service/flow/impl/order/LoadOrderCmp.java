@@ -19,7 +19,7 @@ public class LoadOrderCmp extends AbstractFlowComponent<BaseFlowContext> {
     private final OrderService orderService;
 
     /**
-     * Loads the order by id or order number.
+     * Loads the order by business order number.
      */
     @Override
     protected void doExecute(BaseFlowContext context) {
@@ -37,17 +37,13 @@ public class LoadOrderCmp extends AbstractFlowComponent<BaseFlowContext> {
     }
 
     /**
-     * Finds the order using the available context identifier.
+     * Finds the order using the external-safe order number.
      */
     private Order loadOrder(OrderLoadContext context) {
-        if (context.getOrderId() != null) {
-            return orderService.getById(context.getOrderId());
-        }
-
         if (context.getOrderNo() != null && !context.getOrderNo().isBlank()) {
             return orderService.getByOrderNo(context.getOrderNo());
         }
 
-        throw new BusinessException("Order id or order no is required");
+        throw new BusinessException("Order no is required");
     }
 }

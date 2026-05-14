@@ -16,7 +16,7 @@ public interface OrderApplicationService {
     Order createOrder(String customerId, String currency, List<CreateOrderItemCommand> items);
 
     /**
-     * Gets an order by id.
+     * Gets an order by business order number.
      */
-    Order getOrder(Long orderId);
+    Order getOrder(String orderNo);
 }

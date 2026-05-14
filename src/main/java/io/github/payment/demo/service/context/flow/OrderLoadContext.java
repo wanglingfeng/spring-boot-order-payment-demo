@@ -7,8 +7,6 @@ import io.github.payment.demo.service.domain.order.Order;
  */
 public interface OrderLoadContext {
 
-    Long getOrderId();
-
     String getOrderNo();
 
     void setOrderNo(String orderNo);

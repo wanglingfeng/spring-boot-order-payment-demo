@@ -28,7 +28,7 @@ public class PaymentTradeServiceImpl implements PaymentTradeService {
      */
     @Override
     public void startPayment(StartPaymentContext context) {
-        String lockKey = "payment:start:" + context.getOrderId();
+        String lockKey = "payment:start:" + context.getOrderNo();
         lockExecute(lockKey, context);
     }
 

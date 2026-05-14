@@ -57,10 +57,10 @@ public class OrderApplicationServiceImpl implements OrderApplicationService {
      */
     @Transactional(readOnly = true)
     @Override
-    public Order getOrder(Long orderId) {
-        Order order = orderService.getById(orderId);
+    public Order getOrder(String orderNo) {
+        Order order = orderService.getByOrderNo(orderNo);
         if (order == null) {
-            throw new BusinessException("Order not found: " + orderId);
+            throw new BusinessException("Order not found: " + orderNo);
         }
         return order;
     }

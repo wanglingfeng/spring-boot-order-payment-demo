@@ -52,21 +52,21 @@ public class OrderController {
     }
 
     /**
-     * Gets an order by database id.
+     * Gets an order by business order number.
      */
-    @GetMapping("/orders/{orderId}")
-    public OrderResponse getOrder(@PathVariable Long orderId) {
-        Order order = orderApplicationService.getOrder(orderId);
+    @GetMapping("/orders/{orderNo}")
+    public OrderResponse getOrder(@PathVariable String orderNo) {
+        Order order = orderApplicationService.getOrder(orderNo);
         return OrderResponse.from(order);
     }
 
     /**
      * Starts payment for an existing order.
      */
-    @PostMapping("/orders/{orderId}/pay")
-    public PaymentTransactionResponse startPayment(@PathVariable Long orderId,
+    @PostMapping("/orders/{orderNo}/pay")
+    public PaymentTransactionResponse startPayment(@PathVariable String orderNo,
                                                    @Valid @RequestBody PayOrderRequest request) {
-        PaymentTransaction transaction = paymentApplicationService.startPayment(orderId, request.provider());
+        PaymentTransaction transaction = paymentApplicationService.startPayment(orderNo, request.provider());
         return PaymentTransactionResponse.from(transaction);
     }
 

@@ -26,9 +26,9 @@ public class PaymentApplicationServiceImpl implements PaymentApplicationService 
      */
     @Transactional
     @Override
-    public PaymentTransaction startPayment(Long orderId, PaymentProvider provider) {
+    public PaymentTransaction startPayment(String orderNo, PaymentProvider provider) {
         StartPaymentContext context = StartPaymentContext.builder()
-                .orderId(orderId)
+                .orderNo(orderNo)
                 .provider(provider)
                 .build();
         paymentTradeService.startPayment(context);

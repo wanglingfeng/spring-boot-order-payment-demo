@@ -13,7 +13,7 @@ public interface PaymentApplicationService {
     /**
      * Starts payment for an order.
      */
-    PaymentTransaction startPayment(Long orderId, PaymentProvider provider);
+    PaymentTransaction startPayment(String orderNo, PaymentProvider provider);
 
     /**
      * Handles a provider callback.

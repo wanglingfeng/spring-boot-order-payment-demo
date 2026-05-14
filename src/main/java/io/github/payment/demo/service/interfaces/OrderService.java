@@ -8,11 +8,6 @@ import io.github.payment.demo.service.domain.order.Order;
 public interface OrderService {
 
     /**
-     * Gets an order by database id.
-     */
-    Order getById(long id);
-
-    /**
      * Gets an order by business order number.
      */
     Order getByOrderNo(String orderNo);

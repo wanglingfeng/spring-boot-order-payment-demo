@@ -21,16 +21,6 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
 
     /**
-     * Gets an order by id.
-     */
-    @Override
-    public Order getById(long id) {
-        return orderRepository.findById(id)
-                .map(OrderEntityConvert::toDomain)
-                .orElse(null);
-    }
-
-    /**
      * Gets an order by business order number.
      */
     @Override

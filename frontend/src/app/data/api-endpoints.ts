@@ -51,9 +51,9 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     group: 'client',
     name: '查询订单',
     method: 'GET',
-    path: '/api/orders/{orderId}',
+    path: '/api/orders/{orderNo}',
     fields: [
-      { key: 'orderId', label: '订单 ID', type: 'number', defaultValue: 1, required: true, pathParam: true }
+      { key: 'orderNo', label: '订单号', type: 'text', defaultValue: 'replace-with-order-no', required: true, pathParam: true }
     ]
   },
   {
@@ -61,9 +61,9 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     group: 'client',
     name: '发起支付',
     method: 'POST',
-    path: '/api/orders/{orderId}/pay',
+    path: '/api/orders/{orderNo}/pay',
     fields: [
-      { key: 'orderId', label: '订单 ID', type: 'number', defaultValue: 1, required: true, pathParam: true },
+      { key: 'orderNo', label: '订单号', type: 'text', defaultValue: 'replace-with-order-no', required: true, pathParam: true },
       { key: 'provider', label: '支付渠道', type: 'select', defaultValue: 'MOCK_WALLET', required: true, options: paymentProviders }
     ],
     buildBody: (value) => ({
@@ -100,9 +100,9 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     group: 'admin',
     name: '重试发货',
     method: 'POST',
-    path: '/api/admin/orders/{orderId}/retry-delivery',
+    path: '/api/admin/orders/{orderNo}/retry-delivery',
     fields: [
-      { key: 'orderId', label: '订单 ID', type: 'number', defaultValue: 1, required: true, pathParam: true }
+      { key: 'orderNo', label: '订单号', type: 'text', defaultValue: 'replace-with-order-no', required: true, pathParam: true }
     ]
   }
 ];

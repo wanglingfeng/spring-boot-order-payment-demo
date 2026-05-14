@@ -10,5 +10,5 @@ public interface AdminOrderApplicationService {
     /**
      * Retries delivery for an order.
      */
-    DeliveryResult retryDelivery(Long orderId);
+    DeliveryResult retryDelivery(String orderNo);
 }

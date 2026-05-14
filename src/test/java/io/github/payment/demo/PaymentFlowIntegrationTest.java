@@ -53,11 +53,11 @@ class PaymentFlowIntegrationTest {
     void shouldCreateOrderStartPaymentAndDeliverAfterSuccessfulCallback() {
         Order order = createSampleOrder();
 
-        PaymentTransaction transaction = paymentApplicationService.startPayment(order.getId(), PaymentProvider.MOCK_WALLET);
+        PaymentTransaction transaction = paymentApplicationService.startPayment(order.getOrderNo(), PaymentProvider.MOCK_WALLET);
 
         PaymentCallbackResult result = paymentApplicationService.handleCallback(successCallback(order, "tx-10001"));
 
-        Order updatedOrder = orderApplicationService.getOrder(order.getId());
+        Order updatedOrder = orderApplicationService.getOrder(order.getOrderNo());
         assertThat(transaction.getStatus()).isEqualTo(PaymentStatus.PENDING);
         assertThat(result.accepted()).isTrue();
         assertThat(updatedOrder.getPayStatus()).isEqualTo(PayStatus.DELIVERED);
@@ -79,7 +79,7 @@ class PaymentFlowIntegrationTest {
     @Test
     void shouldIgnoreDuplicatePaymentCallbackAndAvoidDuplicateDelivery() {
         Order order = createSampleOrder();
-        paymentApplicationService.startPayment(order.getId(), PaymentProvider.MOCK_WALLET);
+        paymentApplicationService.startPayment(order.getOrderNo(), PaymentProvider.MOCK_WALLET);
 
         PaymentCallbackCommand callback = successCallback(order, "tx-duplicate");
         PaymentCallbackResult first = paymentApplicationService.handleCallback(callback);

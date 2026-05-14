@@ -108,7 +108,7 @@ curl -X POST http://localhost:8080/api/orders \
 Start payment:
 
 ```bash
-curl -X POST http://localhost:8080/api/orders/{orderId}/pay \
+curl -X POST http://localhost:8080/api/orders/{orderNo}/pay \
   -H 'Content-Type: application/json' \
   -d '{"provider": "MOCK_WALLET"}'
 ```
@@ -132,7 +132,7 @@ curl -X POST http://localhost:8080/api/orders/callback/mock-provider \
 Retry delivery:
 
 ```bash
-curl -X POST http://localhost:8080/api/admin/orders/{orderId}/retry-delivery
+curl -X POST http://localhost:8080/api/admin/orders/{orderNo}/retry-delivery
 ```
 
 ## Idempotency Design

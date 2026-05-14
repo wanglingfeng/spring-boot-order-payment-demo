@@ -12,7 +12,6 @@ import java.time.Instant;
  */
 @Builder
 public record PaymentTransactionResponse(
-        Long id,
         String orderNo,
         PaymentProvider provider,
         String providerTransactionId,
@@ -27,7 +26,6 @@ public record PaymentTransactionResponse(
      */
     public static PaymentTransactionResponse from(PaymentTransaction transaction) {
         return PaymentTransactionResponse.builder()
-                .id(transaction.getId())
                 .orderNo(transaction.getOrderNo())
                 .provider(transaction.getProvider())
                 .providerTransactionId(transaction.getProviderTransactionId())

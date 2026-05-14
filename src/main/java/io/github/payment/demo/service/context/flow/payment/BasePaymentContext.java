@@ -22,8 +22,6 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 public abstract class BasePaymentContext extends BaseFlowContext implements OrderLoadContext, OrderPersistContext {
 
-    private Long orderId;
-
     private String orderNo;
 
     private Order order;

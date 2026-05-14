@@ -11,7 +11,6 @@ import java.util.List;
  */
 @Builder
 public record OrderResponse(
-        Long id,
         String orderNo,
         String customerId,
         long totalAmount,
@@ -26,7 +25,6 @@ public record OrderResponse(
      */
     public static OrderResponse from(Order order) {
         return OrderResponse.builder()
-                .id(order.getId())
                 .orderNo(order.getOrderNo())
                 .customerId(order.getCustomerId())
                 .totalAmount(order.getAmount())

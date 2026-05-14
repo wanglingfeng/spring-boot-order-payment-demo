@@ -21,8 +21,8 @@ public class AdminOrderController {
     /**
      * Retries delivery for a paid order.
      */
-    @PostMapping("/{orderId}/retry-delivery")
-    public DeliveryResult retryDelivery(@PathVariable Long orderId) {
-        return adminOrderApplicationService.retryDelivery(orderId);
+    @PostMapping("/{orderNo}/retry-delivery")
+    public DeliveryResult retryDelivery(@PathVariable String orderNo) {
+        return adminOrderApplicationService.retryDelivery(orderNo);
     }
 }
